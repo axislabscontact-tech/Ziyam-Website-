@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Gemstones — Maison de Luxe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #FAFAF8;
+            --ink: #1A1A1A;
+            --gold: #C9A96E;
+            --gray: #8C8C8C;
+            --gray-border: rgba(26,26,26,0.08);
+            --gold-faint: rgba(201,169,110,0.12);
+            --off-white: #F5F2EC;
+            --footer-bg: #1A1A1A;
+            --white: #FFFFFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--ink);
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            line-height: 1.85;
+            font-size: 14px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, .serif { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+        a { text-decoration: none; color: inherit; }
+        img { display: block; width: 100%; height: auto; border-radius: 0 !important; }
+        .all-caps { text-transform: uppercase; }
+
+        .section-label {
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            padding: 22px 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            background: rgba(250, 250, 248, 0.28);
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 1px 20px rgba(26, 26, 26, 0.04);
+            transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        nav.scrolled {
+            background: rgba(250, 250, 248, 0.55);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            border-bottom: 1px solid rgba(26, 26, 26, 0.07);
+            box-shadow: 0 4px 28px rgba(26, 26, 26, 0.06);
+        }
+        .nav-vertical-line { width: 1px; height: 26px; background: var(--gold); }
+        .nav-brand { font-family: 'Cormorant Garamond', serif; font-size: 12px; letter-spacing: 0.5em; }
+        .nav-center { display: flex; gap: 40px; }
+        .nav-link {
+            font-family: 'Jost', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            position: relative;
+            padding: 4px 0;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--gold);
+        }
+        .nav-right { display: flex; gap: 24px; align-items: center; }
+        .nav-icon { width: 18px; height: 18px; stroke: var(--ink); stroke-width: 1; fill: none; cursor: pointer; }
+
+        .menu-toggle { display: none; }
+        #mobile-overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100vh;
+            background: var(--bg); z-index: 999;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 30px;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        #mobile-overlay.active { opacity: 1; visibility: visible; }
+        .mobile-nav-link { font-family: 'Cormorant Garamond', serif; font-size: 36px; letter-spacing: 0.08em; }
+        .mobile-close { position: absolute; top: 30px; right: 30px; }
+
+        /* Cart */
+        .cart-drawer {
+            position: fixed; top: 0; right: 0;
+            width: 450px; height: 100vh;
+            background: var(--bg); z-index: 1300;
+            padding: 80px 40px 40px;
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column;
+            box-shadow: -20px 0 60px rgba(0,0,0,0.05);
+        }
+        .cart-drawer.active { transform: translateX(0); }
+        .cart-header { margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .cart-header h2 { font-size: 32px; }
+        .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 30px; padding-right: 10px; }
+        .cart-items::-webkit-scrollbar { width: 2px; }
+        .cart-items::-webkit-scrollbar-thumb { background: var(--gold-faint); }
+        .cart-item { display: flex; gap: 20px; padding-bottom: 30px; border-bottom: 0.5px solid var(--gray-border); }
+        .cart-item-img {
+            width: 80px; aspect-ratio: 3/4;
+            background: #FFFFFF; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            padding: 6px; box-sizing: border-box;
+        }
+        .cart-item-img img { width: 100%; height: 100%; object-fit: contain; }
+        .cart-item-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .cart-item-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; margin-bottom: 4px; }
+        .cart-item-price { font-size: 12px; color: var(--gray); }
+        .cart-item-ctrl { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .qty-btns { display: flex; align-items: center; gap: 15px; border: 0.5px solid var(--gray-border); padding: 4px 12px; }
+        .qty-btn { cursor: pointer; font-size: 14px; opacity: 0.5; transition: opacity 0.3s; }
+        .qty-btn:hover { opacity: 1; }
+        .item-remove { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); cursor: pointer; }
+        .cart-footer { margin-top: 40px; padding-top: 30px; border-top: 0.5px solid var(--ink); }
+        .cart-total { display: flex; justify-content: space-between; margin-bottom: 24px; }
+        .cart-total span:first-child { font-size: 10px; letter-spacing: 0.2em; opacity: 0.5; }
+        .cart-total span:last-child { font-size: 18px; font-weight: 400; }
+        .checkout-btn {
+            width: 100%; background: var(--ink); color: var(--white);
+            padding: 20px; text-align: center; font-size: 11px;
+            letter-spacing: 0.3em; cursor: pointer; border: none;
+            transition: opacity 0.3s;
+        }
+        .checkout-btn:hover { opacity: 0.9; }
+        .empty-cart-msg { text-align: center; margin-top: 100px; color: var(--gray); font-style: italic; }
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.1);
+            backdrop-filter: blur(4px);
+            z-index: 1250;
+            opacity: 0; visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .cart-count {
+            background: var(--gold); color: var(--white);
+            font-size: 8px; width: 14px; height: 14px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: absolute; top: -6px; right: -8px;
+        }
+
+        /* Hero */
+        .gem-hero {
+            min-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 160px 60px 0;
+            position: relative;
+        }
+
+        .gem-hero-eyebrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .gem-hero-eyebrow-line {
+            width: 32px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .gem-hero h1 {
+            font-size: clamp(56px, 9vw, 118px);
+            line-height: 0.92;
+            letter-spacing: -0.02em;
+            max-width: 900px;
+        }
+
+        .gem-hero h1 em {
+            font-style: italic;
+            color: var(--gray);
+            display: block;
+            margin-top: 8px;
+        }
+
+        .gem-hero-intro {
+            margin-top: 36px;
+            max-width: 560px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--gray);
+            line-height: 1.7;
+        }
+
+        .gem-hero-scroll {
+            margin-top: 56px;
+            font-size: 10px;
+            letter-spacing: 0.35em;
+            color: var(--gray);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gem-hero-scroll-line {
+            width: 1px;
+            height: 48px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scroll-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scroll-pulse {
+            0%, 100% { opacity: 0.4; transform: scaleY(0.7); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        .gem-marquee {
+            margin-top: auto;
+            width: 100%;
+            height: 47px;
+            border-top: 0.5px solid var(--gray-border);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            align-items: center;
+            will-change: transform;
+        }
+
+        .marquee-segment {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.15em;
+            flex-shrink: 0;
+        }
+
+        .marquee-item, .marquee-sep {
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            color: var(--gray);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .marquee-item { text-transform: uppercase; }
+
+        /* Index */
+        .gem-index {
+            padding: 72px 60px 0;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .gem-index h2 {
+            font-size: clamp(36px, 4vw, 52px);
+            margin-top: 10px;
+        }
+
+        .gem-mosaic {
+            padding: 48px 60px 100px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .gem-mosaic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            background: #FFFFFF;
+        }
+
+        .gem-mosaic-card {
+            position: relative;
+            aspect-ratio: 3/4;
+            background: #FFFFFF;
+            overflow: hidden;
+        }
+
+        .gem-mosaic-card a {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .gem-mosaic-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gem-mosaic-card:hover img { transform: scale(1.05); }
+
+        .gem-mosaic-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(26,26,26,0.5) 0%, transparent 50%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 22px;
+            pointer-events: none;
+        }
+
+        .gem-mosaic-latin {
+            font-size: 9px;
+            letter-spacing: 0.35em;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .gem-mosaic-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            color: var(--white);
+        }
+
+        /* Stone sections */
+        .gem-catalog {
+            padding: 40px 60px 140px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gem-stone {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            margin-bottom: 180px;
+            position: relative;
+            scroll-margin-top: 100px;
+        }
+
+        .gem-stone:last-child { margin-bottom: 0; }
+
+        .gem-stone:nth-child(even) .gem-stone-visual { order: 2; }
+        .gem-stone:nth-child(even) .gem-stone-content {
+            order: 1;
+            text-align: right;
+            align-items: flex-end;
+        }
+        .gem-stone:nth-child(even) .gem-meta-row { justify-content: flex-end; }
+        .gem-stone:nth-child(even) .gem-details { margin-left: auto; }
+
+        .gem-stone-num {
+            position: absolute;
+            top: -24px;
+            left: -8px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(100px, 12vw, 160px);
+            line-height: 1;
+            color: rgba(201, 169, 110, 0.07);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gem-stone:nth-child(even) .gem-stone-num {
+            left: auto;
+            right: -8px;
+        }
+
+        .gem-stone-visual { position: relative; z-index: 1; }
+
+        .gem-frame {
+            position: relative;
+            padding: 12px 12px 12px 0;
+        }
+
+        .gem-frame::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: calc(100% - 12px);
+            height: calc(100% - 12px);
+            border: 0.5px solid var(--gold);
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.6;
+        }
+
+        .gem-frame-inner {
+            aspect-ratio: 4/5;
+            overflow: hidden;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            box-sizing: border-box;
+        }
+
+        .gem-frame-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gem-stone-visual:hover .gem-frame-inner img { transform: scale(1.04); }
+
+        .gem-stone-content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gem-meta-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gem-latin {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 18px;
+            color: var(--gold);
+        }
+
+        .gem-name {
+            font-size: clamp(44px, 5vw, 72px);
+            line-height: 1.05;
+        }
+
+        .gem-description {
+            font-size: 16px;
+            color: var(--gray);
+            max-width: 480px;
+            line-height: 1.8;
+        }
+
+        .gem-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px 40px;
+            border-top: 0.5px solid var(--gray-border);
+            padding-top: 32px;
+            max-width: 480px;
+        }
+
+        .detail-item { display: flex; flex-direction: column; gap: 6px; }
+        .detail-label {
+            font-size: 9px;
+            letter-spacing: 0.25em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+        .detail-value { font-size: 13px; letter-spacing: 0.05em; }
+
+        .gem-cta-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            padding: 14px 0;
+            border-bottom: 0.5px solid var(--ink);
+            margin-top: 8px;
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .gem-cta-link:hover { color: var(--gold); border-color: var(--gold); }
+
+        /* Statement */
+        .gem-statement {
+            background: var(--ink);
+            color: var(--white);
+            padding: 100px 60px;
+            text-align: center;
+        }
+
+        .gem-statement-inner { max-width: 640px; margin: 0 auto; }
+
+        .gem-statement .section-label { color: var(--gold); margin-bottom: 24px; display: block; }
+
+        .gem-statement h2 {
+            font-size: clamp(36px, 5vw, 56px);
+            line-height: 1.15;
+            margin-bottom: 28px;
+        }
+
+        .gem-statement p {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 18px;
+            opacity: 0.75;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .gem-statement-btn {
+            display: inline-block;
+            padding: 18px 36px;
+            border: 0.5px solid rgba(255,255,255,0.35);
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            transition: background 0.35s ease, border-color 0.35s ease;
+        }
+
+        .gem-statement-btn:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--ink);
+        }
+
+        footer {
+            background-color: var(--footer-bg);
+            color: #F2EDE0;
+            padding: 100px 60px 40px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 100px;
+        }
+
+        .footer-brand { font-size: 40px; letter-spacing: 0.1em; font-family: 'Cormorant Garamond', serif; }
+        .footer-col h4 { font-size: 11px; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 30px; }
+        .footer-col ul li { margin-bottom: 12px; font-size: 13px; opacity: 0.6; list-style: none; }
+
+        @media (max-width: 1024px) {
+            .gem-mosaic-grid { grid-template-columns: repeat(2, 1fr); }
+            .gem-stone { grid-template-columns: 1fr; gap: 48px; margin-bottom: 100px; }
+            .gem-stone:nth-child(even) .gem-stone-visual { order: 1; }
+            .gem-stone:nth-child(even) .gem-stone-content {
+                order: 2;
+                text-align: left;
+                align-items: flex-start;
+            }
+            .gem-stone:nth-child(even) .gem-meta-row { justify-content: flex-start; }
+            .gem-stone:nth-child(even) .gem-details { margin-left: 0; }
+            .gem-stone:nth-child(even) .gem-stone-num { right: auto; left: -8px; }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 22px 24px; }
+            .menu-toggle { display: block; }
+            .nav-center { display: none; }
+            .gem-hero { padding: 140px 24px 0; min-height: 85vh; }
+            .gem-index, .gem-mosaic, .gem-catalog { padding-left: 24px; padding-right: 24px; }
+            .gem-mosaic { padding-top: 32px; padding-bottom: 60px; }
+            .gem-statement { padding: 72px 24px; }
+            footer { padding: 60px 24px 40px; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .gem-hero-scroll-line { animation: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="page-transitions.css">
+</head>
+<body>
+    <script>
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.documentElement.classList.add('pt-js');
+        document.body.classList.add('pt-ready');
+      })();
+    </script>
+
+    <nav id="navbar">
+        <div class="nav-left" style="display:flex; align-items:center; gap:12px;">
+            <div class="nav-vertical-line"></div>
+            <a href="/" class="nav-brand all-caps">Maison</a>
+        </div>
+        <div class="nav-center">
+            <a href="/" class="nav-link all-caps">Home</a>
+            <a href="/collections.html" class="nav-link all-caps">Collections</a>
+            <a href="/shop.html" class="nav-link all-caps">Shop</a>
+            <a href="/gemstones.html" class="nav-link all-caps active">Gemstones</a>
+            <a href="/contact.html" class="nav-link all-caps">Contact</a>
+        </div>
+        <div class="nav-right">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35"/></svg>
+            <div style="position:relative; cursor:pointer;" id="open-cart">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <div class="cart-count">0</div>
+            </div>
+            <div class="menu-toggle">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+            </div>
+        </div>
+    </nav>
+    <div id="mobile-overlay">
+        <div class="mobile-close">
+            <svg class="nav-icon" viewBox="0 0 24 24" style="width:30px; height:30px;" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </div>
+        <a href="/" class="mobile-nav-link">Home</a>
+        <a href="/collections.html" class="mobile-nav-link">Collections</a>
+        <a href="/shop.html" class="mobile-nav-link">Shop</a>
+        <a href="/gemstones.html" class="mobile-nav-link">Gemstones</a>
+        <a href="/contact.html" class="mobile-nav-link">Contact</a>
+    </div>
+
+    <div class="drawer-overlay" id="cart-overlay"></div>
+    <aside class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h2 class="serif">Maison Bag</h2>
+            <div class="drawer-close" id="close-cart">Close —</div>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-footer" id="cart-footer">
+            <div class="cart-total">
+                <span class="all-caps">Subtotal</span>
+                <span id="cart-subtotal">€0,00</span>
+            </div>
+            <button class="checkout-btn all-caps">Secure Checkout</button>
+        </div>
+    </aside>
+
+    <header class="gem-hero">
+        <div class="gem-hero-eyebrow reveal">
+            <span class="gem-hero-eyebrow-line" aria-hidden="true"></span>
+            <span class="section-label all-caps">The Essence of Earth</span>
+            <span class="gem-hero-eyebrow-line" aria-hidden="true"></span>
+        </div>
+        <h1 class="reveal">Miracles of<br><em>Nature.</em></h1>
+        <p class="gem-hero-intro reveal">Four stones that define the Maison palette — each selected for colour, character, and the quiet fire only nature can grant. Explore the archive, then discover loose stones in our boutique.</p>
+        <a href="#gem-index" class="gem-hero-scroll reveal" aria-label="Scroll to stones">
+            <span class="all-caps">Explore</span>
+            <span class="gem-hero-scroll-line" aria-hidden="true"></span>
+        </a>
+        <div class="gem-marquee" aria-hidden="true">
+            <div class="marquee-track" id="marquee-track"></div>
+        </div>
+    </header>
+
+    <section class="gem-index" id="gem-index">
+        <span class="section-label all-caps reveal">The Catalogue</span>
+        <h2 class="serif reveal">Stones of<br><em>Distinction.</em></h2>
+    </section>
+
+    <section class="gem-mosaic">
+        <div class="gem-mosaic-grid reveal">
+            <article class="gem-mosaic-card">
+                <a href="#stone-spinel"><img src="images/gemstones/spinel.png" alt="Brilliant Spinel" loading="lazy"></a>
+                <div class="gem-mosaic-overlay">
+                    <span class="gem-mosaic-latin all-caps">Spina</span>
+                    <span class="gem-mosaic-title">Spinel</span>
+                </div>
+            </article>
+            <article class="gem-mosaic-card">
+                <a href="#stone-emerald"><img src="images/gemstones/emerald.png" alt="Imperial Emerald" loading="lazy"></a>
+                <div class="gem-mosaic-overlay">
+                    <span class="gem-mosaic-latin all-caps">Smaragdus</span>
+                    <span class="gem-mosaic-title">Emerald</span>
+                </div>
+            </article>
+            <article class="gem-mosaic-card">
+                <a href="#stone-sapphire"><img src="images/gemstones/sapphire.png" alt="Deep Sapphire" loading="lazy"></a>
+                <div class="gem-mosaic-overlay">
+                    <span class="gem-mosaic-latin all-caps">Sappheiros</span>
+                    <span class="gem-mosaic-title">Sapphire</span>
+                </div>
+            </article>
+            <article class="gem-mosaic-card">
+                <a href="#stone-onyx"><img src="images/gemstones/onyx.png" alt="Midnight Onyx" loading="lazy"></a>
+                <div class="gem-mosaic-overlay">
+                    <span class="gem-mosaic-latin all-caps">Onychion</span>
+                    <span class="gem-mosaic-title">Onyx</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <main class="gem-catalog">
+        <section class="gem-stone reveal" id="stone-spinel">
+            <span class="gem-stone-num" aria-hidden="true">I</span>
+            <div class="gem-stone-visual">
+                <div class="gem-frame">
+                    <div class="gem-frame-inner">
+                        <img src="images/gemstones/spinel.png" alt="Brilliant Spinel loose gemstone" loading="lazy">
+                    </div>
+                </div>
+            </div>
+            <div class="gem-stone-content">
+                <div class="gem-meta-row">
+                    <span class="gem-latin">Spina</span>
+                    <h2 class="gem-name serif">Brilliant Spinel</h2>
+                </div>
+                <p class="gem-description">Treasured since antiquity yet often mistaken for ruby and sapphire, spinel carries a quiet brilliance — saturated colour, exceptional clarity, and a fire that rewards the discerning eye. At Maison, we seek the rarest specimens, each chosen so its inner light reads as clearly as the lines of Parisian craft.</p>
+                <div class="gem-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Hardness</span>
+                        <span class="detail-value">8 (Mohs Scale)</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Origin</span>
+                        <span class="detail-value">Myanmar, Tajikistan, Sri Lanka</span>
+                    </div>
+                </div>
+                <a href="/shop.html" class="gem-cta-link">Discover in the Boutique →</a>
+            </div>
+        </section>
+
+        <section class="gem-stone reveal" id="stone-emerald">
+            <span class="gem-stone-num" aria-hidden="true">II</span>
+            <div class="gem-stone-visual">
+                <div class="gem-frame">
+                    <div class="gem-frame-inner">
+                        <img src="images/gemstones/emerald.png" alt="Imperial Emerald loose gemstone" loading="lazy">
+                    </div>
+                </div>
+            </div>
+            <div class="gem-stone-content">
+                <div class="gem-meta-row">
+                    <span class="gem-latin">Smaragdus</span>
+                    <h2 class="gem-name serif">Imperial Emerald</h2>
+                </div>
+                <p class="gem-description">The garden of stones. Emeralds are prized for their lush, deep green hues and unique inclusions — known as jardins — which attest to their natural origin. Our emeralds echo the verdant elegance of historic royalty, sourced from legendary deposits of the Andes.</p>
+                <div class="gem-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Significance</span>
+                        <span class="detail-value">Rebirth & Prosperity</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Character</span>
+                        <span class="detail-value">Deep Chrome Green</span>
+                    </div>
+                </div>
+                <a href="/product-detail.html?id=19" class="gem-cta-link">View Imperial Emerald →</a>
+            </div>
+        </section>
+
+        <section class="gem-stone reveal" id="stone-sapphire">
+            <span class="gem-stone-num" aria-hidden="true">III</span>
+            <div class="gem-stone-visual">
+                <div class="gem-frame">
+                    <div class="gem-frame-inner">
+                        <img src="images/gemstones/sapphire.png" alt="Deep Sapphire loose gemstone" loading="lazy">
+                    </div>
+                </div>
+            </div>
+            <div class="gem-stone-content">
+                <div class="gem-meta-row">
+                    <span class="gem-latin">Sappheiros</span>
+                    <h2 class="gem-name serif">Deep Sapphire</h2>
+                </div>
+                <p class="gem-description">Evoking the celestial canopy at dusk, the sapphire is a stone of wisdom and nobility. From cornflower silk to midnight velvet, our sapphires are curated for saturated colour depth and silk-like inclusions that soften light into a divine glow.</p>
+                <div class="gem-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Variety</span>
+                        <span class="detail-value">Blue Corundum</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Hardness</span>
+                        <span class="detail-value">9 (Mohs Scale)</span>
+                    </div>
+                </div>
+                <a href="/product-detail.html?id=21" class="gem-cta-link">View Celestial Sapphire →</a>
+            </div>
+        </section>
+
+        <section class="gem-stone reveal" id="stone-onyx">
+            <span class="gem-stone-num" aria-hidden="true">IV</span>
+            <div class="gem-stone-visual">
+                <div class="gem-frame">
+                    <div class="gem-frame-inner">
+                        <img src="images/gemstones/onyx.png" alt="Midnight Onyx loose gemstone" loading="lazy">
+                    </div>
+                </div>
+            </div>
+            <div class="gem-stone-content">
+                <div class="gem-meta-row">
+                    <span class="gem-latin">Onychion</span>
+                    <h2 class="gem-name serif">Midnight Onyx</h2>
+                </div>
+                <p class="gem-description">A stone of grounding and shielding, onyx offers a stark, sophisticated contrast to our gold settings. Its deep, opaque mirrors absorb negativity and reflect a singular, modern strength that has defined the Art Deco aesthetic for over a century.</p>
+                <div class="gem-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Finish</span>
+                        <span class="detail-value">Mirror Polish</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Composition</span>
+                        <span class="detail-value">Parallel Banded Chalcedony</span>
+                    </div>
+                </div>
+                <a href="/product-detail.html?id=20" class="gem-cta-link">View Midnight Onyx →</a>
+            </div>
+        </section>
+    </main>
+
+    <section class="gem-statement">
+        <div class="gem-statement-inner reveal">
+            <span class="section-label all-caps">Bespoke & Loose Stones</span>
+            <h2 class="serif">Commission a stone.<br>Wear it forever.</h2>
+            <p>Our gemologists source certified loose stones for private clients and atelier commissions. Each arrives with full provenance and Maison presentation.</p>
+            <a href="/shop.html" class="gem-statement-btn all-caps">Explore Gemstones in the Boutique</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand all-caps">Maison</div>
+            <div class="footer-col">
+                <h4 class="all-caps">The Boutique</h4>
+                <ul><li>Rue de la Paix, Paris</li><li>Shipping & Returns</li><li>Private Appointments</li></ul>
+            </div>
+            <div class="footer-col">
+                <h4 class="all-caps">Contact</h4>
+                <ul><li>Email Us</li><li>Instagram</li><li>Pinterest</li></ul>
+            </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; opacity:0.3; font-size:11px;" class="all-caps">
+            <span>&copy; 2024 Maison de Luxe</span>
+            <span>Est. 1924</span>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        const navbar = document.getElementById('navbar');
+        ScrollTrigger.create({
+            trigger: 'body', start: 'top -60',
+            onEnter: () => navbar.classList.add('scrolled'),
+            onLeaveBack: () => navbar.classList.remove('scrolled')
+        });
+
+        const marqueeItems = ['Spinel', 'Emerald', 'Sapphire', 'Onyx', 'Mohs IX', 'Place Vendôme', 'GIA Certified'];
+        const track = document.getElementById('marquee-track');
+        if (track) {
+            const seg = (items) => items.map((t, i) =>
+                `<span class="marquee-item">${t}</span>${i < items.length - 1 ? '<span class="marquee-sep">·</span>' : ''}`
+            ).join('');
+            track.innerHTML = `<div class="marquee-segment">${seg(marqueeItems)}</div><div class="marquee-segment">${seg(marqueeItems)}</div>`;
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+            }
+        }
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            gsap.from('.gem-hero .reveal', { opacity: 0, y: 28, duration: 0.9, stagger: 0.1, ease: 'power2.out', delay: 0.1 });
+            gsap.utils.toArray('.reveal').forEach((el) => {
+                if (el.closest('.gem-hero')) return;
+                gsap.from(el, {
+                    scrollTrigger: { trigger: el, start: 'top 88%' },
+                    opacity: 0, y: 36, duration: 0.85, ease: 'power2.out'
+                });
+            });
+        }
+
+        const menuToggle = document.querySelector('.menu-toggle');
+        const mobileOverlay = document.querySelector('#mobile-overlay');
+        const mobileClose = document.querySelector('.mobile-close');
+        if (menuToggle) menuToggle.addEventListener('click', () => mobileOverlay.classList.add('active'));
+        if (mobileClose) mobileClose.addEventListener('click', () => mobileOverlay.classList.remove('active'));
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileOverlay.classList.remove('active'));
+        });
+
+        function productImg(src) {
+            if (!src) return '';
+            if (src.includes('/') || src.endsWith('.png')) return src;
+            return `images/shop/${src}.png`;
+        }
+
+        let cart = JSON.parse(localStorage.getItem('maison_cart')) || [];
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const openCart = document.getElementById('open-cart');
+        const closeCart = document.getElementById('close-cart');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const cartCountElement = document.querySelector('.cart-count');
+        const cartFooter = document.getElementById('cart-footer');
+
+        function toggleCart(active) {
+            cartDrawer.classList.toggle('active', active);
+            cartOverlay.classList.toggle('active', active);
+            document.body.style.overflow = active ? 'hidden' : '';
+            if (active) updateCartUI();
+        }
+
+        if (openCart) openCart.addEventListener('click', () => toggleCart(true));
+        if (closeCart) closeCart.addEventListener('click', () => toggleCart(false));
+        if (cartOverlay) cartOverlay.addEventListener('click', () => toggleCart(false));
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((acc, item) => acc + (item.quantity || 0), 0);
+            if (cartCountElement) cartCountElement.textContent = totalQty;
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<div class="empty-cart-msg">Your Maison Bag is empty.</div>';
+                cartFooter.style.display = 'none';
+            } else {
+                cartFooter.style.display = 'block';
+                cartItemsContainer.innerHTML = cart.map((item, index) => `
+                    <div class="cart-item">
+                        <div class="cart-item-img">
+                            <img src="${productImg(item.img)}" alt="${item.name || 'Jewelry'}">
+                        </div>
+                        <div class="cart-item-info">
+                            <div>
+                                <h4 class="cart-item-name">${item.name || 'Untitled Piece'}</h4>
+                                <div class="cart-item-price">${item.price || '€0,00'}</div>
+                            </div>
+                            <div class="cart-item-ctrl">
+                                <div class="qty-btns">
+                                    <span class="qty-btn" onclick="updateQty(${index}, -1)">-</span>
+                                    <span style="font-size:12px;">${item.quantity}</span>
+                                    <span class="qty-btn" onclick="updateQty(${index}, 1)">+</span>
+                                </div>
+                                <span class="item-remove" onclick="removeFromCart(${index})">Remove</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                const total = cart.reduce((acc, item) => acc + ((item.numericPrice || 0) * (item.quantity || 0)), 0);
+                cartSubtotal.textContent = '€' + total.toLocaleString('fr-FR');
+            }
+        }
+
+        window.updateQty = (index, change) => {
+            cart[index].quantity += change;
+            if (cart[index].quantity < 1) removeFromCart(index);
+            else {
+                localStorage.setItem('maison_cart', JSON.stringify(cart));
+                updateCartUI();
+            }
+        };
+
+        window.removeFromCart = (index) => {
+            cart.splice(index, 1);
+            localStorage.setItem('maison_cart', JSON.stringify(cart));
+            updateCartUI();
+        };
+
+        updateCartUI();
+    </script>
+    <script src="page-transitions.js?v=2" defer></script>
+</body>
+</html>
