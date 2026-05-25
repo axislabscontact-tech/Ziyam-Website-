@@ -6,6 +6,7 @@
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {ScrollToPlugin} from 'gsap/ScrollToPlugin';
+import {initEditorialScrollSequence} from './editorialScrollSequence';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -730,6 +731,7 @@ export function initSiteScrollMotion(): () => void {
 
   const cleanupNav = buildNavScroll();
   const cleanupMarquee = buildHeroMarquee();
+  const cleanupEditorial = initEditorialScrollSequence();
   const mm = gsap.matchMedia();
 
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 769px)', () => {
@@ -752,6 +754,7 @@ export function initSiteScrollMotion(): () => void {
     window.removeEventListener('resize', refresh);
     cleanupNav?.();
     cleanupMarquee?.();
+    cleanupEditorial?.();
     mm.revert();
     ScrollTrigger.getAll().forEach((st) => st.kill());
     scrollMotionTeardown = null;

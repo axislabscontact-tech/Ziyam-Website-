@@ -2,6 +2,12 @@
   "hosting": {
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/admindashboard",
+        "destination": "/admindashboard/index.html"
+      }
+    ],
     "headers": [
       {
         "source": "/index.html",

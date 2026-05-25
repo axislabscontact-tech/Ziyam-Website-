@@ -1,0 +1,7 @@
+{
+  "source": "Home page second section.mp4",
+  "fps": 24,
+  "count": 55,
+  "pattern": "editorial-scroll-frames/frame_%04d.jpg",
+  "pad": 4
+}

@@ -1,0 +1,13 @@
+{
+  "source": "Collection hero section 2.mp4",
+  "fps": 24,
+  "count": 56,
+  "pattern": "collections-scroll-frames/frame_%04d.jpg",
+  "pad": 4,
+  "reveals": {
+    "catalogue": 0.05,
+    "collections": 0.34,
+    "intro": 0.5,
+    "explore": 0.64
+  }
+}

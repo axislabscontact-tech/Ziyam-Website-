@@ -432,6 +432,26 @@
             font-style: italic;
             font-size: 22px;
         }
+        .stock-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            font-size: 9px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            background: rgba(26,26,26,0.88);
+            color: var(--white);
+            z-index: 2;
+        }
+        .stock-badge.out { background: rgba(155,59,59,0.92); }
+        .prod-card.is-out-of-stock .prod-quick-add {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .prod-card.is-out-of-stock .img-container img {
+            opacity: 0.72;
+        }
         /* Cart Drawer */
         .cart-drawer {
             position: fixed;
@@ -750,6 +770,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="/js/maison-catalog.js"></script>
 
     <script>
         gsap.registerPlugin(ScrollTrigger);
@@ -800,36 +821,21 @@
         closeFilters.addEventListener('click', () => toggleDrawer(false));
         drawerOverlay.addEventListener('click', () => toggleDrawer(false));
 
-        // Product Data
-        const products = [
-            { id: 1, name: "L'Eclipsé Ring", category: "rings", gemstone: "onyx", price: "€18.400", numericPrice: 18400, img: "shop1" },
-            { id: 2, name: "Riveria Necklace", category: "necklaces", gemstone: "diamond", price: "€12.500", numericPrice: 12500, img: "shop2" },
-            { id: 3, name: "Astral Studs", category: "earrings", gemstone: "diamond", price: "€4.800", numericPrice: 4800, img: "shop3" },
-            { id: 4, name: "Diamant Noir", category: "rings", gemstone: "onyx", price: "€8.200", numericPrice: 8200, img: "shop4" },
-            { id: 5, name: "Océan Earrings", category: "earrings", gemstone: "sapphire", price: "€6.100", numericPrice: 6100, img: "shop5" },
-            { id: 6, name: "Lumière Bangle", category: "bracelets", gemstone: "diamond", price: "€22.000", numericPrice: 22000, img: "shop6" },
-            { id: 7, name: "Emerald Glaze", category: "rings", gemstone: "emerald", price: "€24.500", numericPrice: 24500, img: "shop7" },
-            { id: 8, name: "Starlet Pendant", category: "necklaces", gemstone: "sapphire", price: "€9.300", numericPrice: 9300, img: "shop8" },
-            { id: 9, name: "Moonlit Hoops", category: "earrings", gemstone: "diamond", price: "€3.900", numericPrice: 3900, img: "shop9" },
-            { id: 10, name: "Solaris Bracelet", category: "bracelets", gemstone: "diamond", price: "€15.200", numericPrice: 15200, img: "shop10" },
-            { id: 11, name: "Vesper Ring", category: "rings", gemstone: "sapphire", price: "€7.400", numericPrice: 7400, img: "shop11" },
-            { id: 12, name: "Iris Necklace", category: "necklaces", gemstone: "emerald", price: "€32.000", numericPrice: 32000, img: "shop13" },
-            { id: 13, name: "Midnight Band", category: "rings", gemstone: "onyx", price: "€5.600", numericPrice: 5600, img: "shop14" },
-            { id: 14, name: "Celestial Drop", category: "necklaces", gemstone: "diamond", price: "€21.000", numericPrice: 21000, img: "shop15" },
-            { id: 15, name: "Azure Studs", category: "earrings", gemstone: "sapphire", price: "€4.200", numericPrice: 4200, img: "shop16" },
-            { id: 16, name: "Verdant Cuff", category: "bracelets", gemstone: "emerald", price: "€19.800", numericPrice: 19800, img: "shop17" },
-            { id: 17, name: "Nova Ring", category: "rings", gemstone: "diamond", price: "€11.500", numericPrice: 11500, img: "shop18" },
-            { id: 18, name: "Glacier Pendant", category: "necklaces", gemstone: "diamond", price: "€14.300", numericPrice: 14300, img: "shop19" },
-            { id: 19, name: "Imperial Emerald", category: "gemstones", gemstone: "emerald", price: "€42.000", numericPrice: 42000, img: "gem1" },
-            { id: 20, name: "Midnight Onyx", category: "gemstones", gemstone: "onyx", price: "€3.500", numericPrice: 3500, img: "gem2" },
-            { id: 21, name: "Celestial Sapphire", category: "gemstones", gemstone: "sapphire", price: "€28.000", numericPrice: 28000, img: "gem3" }
-        ];
+        let products = MaisonCatalog.getProducts();
 
         function productImg(src) {
-            if (!src) return '';
-            if (src.includes('/') || src.endsWith('.png')) return src;
-            return `images/shop/${src}.png`;
+            return MaisonCatalog.productImg(src);
         }
+
+        function reloadCatalog() {
+            products = MaisonCatalog.getProducts();
+            renderProducts();
+        }
+
+        window.addEventListener('maison-catalog-updated', reloadCatalog);
+        window.addEventListener('storage', (e) => {
+            if (e.key === MaisonCatalog.STORAGE_KEY) reloadCatalog();
+        });
 
         let filters = { category: 'all', gemstone: 'all', price: 'all' };
 
@@ -863,12 +869,13 @@
                 grid.innerHTML = '<div class="shop-empty">No pieces match your current selection.</div>';
             } else {
                 grid.innerHTML = filtered.map(p => `
-                    <article class="prod-card">
+                    <article class="prod-card${p.inStock === false ? ' is-out-of-stock' : ''}">
                         <div class="img-container">
+                            ${p.inStock === false ? '<span class="stock-badge out">Out of stock</span>' : ''}
                             <a href="/product-detail.html?id=${p.id}">
                                 <img src="${productImg(p.img)}" alt="${p.name}" loading="lazy">
                             </a>
-                            <div class="prod-quick-add all-caps" onclick="addToCart(${p.id})">Add to Maison Bag</div>
+                            <div class="prod-quick-add all-caps" onclick="${p.inStock === false ? '' : `addToCart(${p.id})`}">${p.inStock === false ? 'Unavailable' : 'Add to Maison Bag'}</div>
                         </div>
                         <div class="prod-meta">
                             <a href="/product-detail.html?id=${p.id}" class="prod-details">
@@ -990,6 +997,7 @@
 
         window.addToCart = (productId) => {
             const product = products.find(p => String(p.id) === String(productId));
+            if (!product || product.inStock === false) return;
             const existing = cart.find(item => String(item.id) === String(productId));
             
             if (existing) {

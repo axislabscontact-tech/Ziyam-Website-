@@ -314,6 +314,20 @@
             cursor: pointer;
         }
         .add-to-cart:hover { background: #333; }
+        .add-to-cart.is-disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+        .add-to-cart.is-disabled:hover { background: var(--gray); }
+        .product-stock-status {
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            margin: -28px 0 28px;
+            color: #9b3b3b;
+        }
+        .product-stock-status.in-stock { color: var(--success, #3d6b4f); }
         .wishlist-btn {
             width: 54px; height: 54px; border: 0.5px solid var(--gray-border);
             display: flex; align-items: center; justify-content: center;
@@ -467,6 +481,7 @@
             <div class="product-category all-caps" id="product-category"></div>
             <h1 class="product-title serif" id="product-title"></h1>
             <div class="product-price" id="product-price"></div>
+            <p class="product-stock-status" id="product-stock-status" hidden></p>
             <p class="product-description" id="product-description"></p>
 
             <div class="size-selector" id="size-selector">
@@ -535,83 +550,31 @@
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="/js/maison-catalog.js"></script>
     <script>
         document.getElementById('cursor').style.display = 'none';
 
-        const products = [
-            { id: 1, name: "L'Eclipsé Ring", category: "rings", gemstone: "onyx", price: "€18.400", numericPrice: 18400, img: "shop1" },
-            { id: 2, name: "Riveria Necklace", category: "necklaces", gemstone: "diamond", price: "€12.500", numericPrice: 12500, img: "shop2" },
-            { id: 3, name: "Astral Studs", category: "earrings", gemstone: "diamond", price: "€4.800", numericPrice: 4800, img: "shop3" },
-            { id: 4, name: "Diamant Noir", category: "rings", gemstone: "onyx", price: "€8.200", numericPrice: 8200, img: "shop4" },
-            { id: 5, name: "Océan Earrings", category: "earrings", gemstone: "sapphire", price: "€6.100", numericPrice: 6100, img: "shop5" },
-            { id: 6, name: "Lumière Bangle", category: "bracelets", gemstone: "diamond", price: "€22.000", numericPrice: 22000, img: "shop6" },
-            { id: 7, name: "Emerald Glaze", category: "rings", gemstone: "emerald", price: "€24.500", numericPrice: 24500, img: "shop7" },
-            { id: 8, name: "Starlet Pendant", category: "necklaces", gemstone: "sapphire", price: "€9.300", numericPrice: 9300, img: "shop8" },
-            { id: 9, name: "Moonlit Hoops", category: "earrings", gemstone: "diamond", price: "€3.900", numericPrice: 3900, img: "shop9" },
-            { id: 10, name: "Solaris Bracelet", category: "bracelets", gemstone: "diamond", price: "€15.200", numericPrice: 15200, img: "shop10" },
-            { id: 11, name: "Vesper Ring", category: "rings", gemstone: "sapphire", price: "€7.400", numericPrice: 7400, img: "shop11" },
-            { id: 12, name: "Iris Necklace", category: "necklaces", gemstone: "emerald", price: "€32.000", numericPrice: 32000, img: "shop13" },
-            { id: 13, name: "Midnight Band", category: "rings", gemstone: "onyx", price: "€5.600", numericPrice: 5600, img: "shop14" },
-            { id: 14, name: "Celestial Drop", category: "necklaces", gemstone: "diamond", price: "€21.000", numericPrice: 21000, img: "shop15" },
-            { id: 15, name: "Azure Studs", category: "earrings", gemstone: "sapphire", price: "€4.200", numericPrice: 4200, img: "shop16" },
-            { id: 16, name: "Verdant Cuff", category: "bracelets", gemstone: "emerald", price: "€19.800", numericPrice: 19800, img: "shop17" },
-            { id: 17, name: "Nova Ring", category: "rings", gemstone: "diamond", price: "€11.500", numericPrice: 11500, img: "shop18" },
-            { id: 18, name: "Glacier Pendant", category: "necklaces", gemstone: "diamond", price: "€14.300", numericPrice: 14300, img: "shop19" },
-            { id: 19, name: "Imperial Emerald", category: "gemstones", gemstone: "emerald", price: "€42.000", numericPrice: 42000, img: "gem1" },
-            { id: 20, name: "Midnight Onyx", category: "gemstones", gemstone: "onyx", price: "€3.500", numericPrice: 3500, img: "gem2" },
-            { id: 21, name: "Celestial Sapphire", category: "gemstones", gemstone: "sapphire", price: "€28.000", numericPrice: 28000, img: "gem3" }
-        ];
-
-        const categoryLabels = {
-            rings: 'Les Bagues',
-            necklaces: 'Les Colliers',
-            earrings: 'Les Boucles',
-            bracelets: 'Les Bracelets',
-            gemstones: 'Gemstones'
-        };
-
-        const descriptions = {
-            1: "A masterpiece of shadow and light. Sculpted in 18k blackened gold and set with a singular emerald-cut onyx, surrounded by a pavé of hidden white diamonds.",
-            2: "An uninterrupted river of light — round brilliant diamonds set in 18k gold links, designed to catch every gesture.",
-            3: "Minimal constellations for the ear. VVS diamonds in mirror-polished gold settings, balanced for everyday radiance.",
-            4: "Deep noir brilliance — a cushion-cut black diamond held in platinum with architectural restraint.",
-            5: "Sapphires the colour of midnight ocean, suspended in gold with a soft articulation that moves with you.",
-            6: "A rigid cuff of pure luminosity — pavé diamonds encircle the wrist in a single continuous line of fire.",
-            7: "Imperial green at its centre — a vivid emerald framed in a gold halo of micro-set diamonds.",
-            8: "An oval sapphire pendant on a whisper-thin chain — colour and clarity in perfect equilibrium.",
-            9: "Medium gold hoops scattered with diamonds — classic silhouette, contemporary proportion.",
-            10: "A tennis bracelet in the truest sense — each stone hand-selected for matched fire and flow.",
-            11: "An oval sapphire crowned in warm gold — evening elegance with Parisian restraint.",
-            12: "A cascade of emeralds and diamonds — movement, depth, and a neckline transformed.",
-            13: "A polished onyx signet in gold — bold geometry for the modern collector.",
-            14: "A pear diamond drop that catches the light with every turn — refined, never loud.",
-            15: "Round sapphires in gold — saturated blue in a stud format of quiet confidence.",
-            16: "A wide gold cuff set with emeralds — sculptural presence for the wrist.",
-            17: "A round brilliant solitaire on a fine gold band — timeless, distilled, unmistakably Maison.",
-            18: "A geometric diamond pendant — architectural lines on an almost invisible chain.",
-            19: "A museum-quality emerald crystal — colour and clarity reserved for the connoisseur.",
-            20: "Midnight onyx in its purest form — a rare stone for bespoke settings.",
-            21: "A celestial sapphire of exceptional depth — the foundation of a bespoke jewel."
-        };
-
-        const materials = {
-            rings: 'Handcrafted in our Place Vendôme atelier in 18k gold with GIA-certified stones. Each ring requires approximately 80–120 hours of master artisan labor.',
-            necklaces: 'Handcrafted in our Place Vendôme atelier. 18k gold, ethically sourced gemstones, and hand-finished clasps for seamless wear.',
-            earrings: 'Handcrafted in our Place Vendôme atelier. Posts and backs in 18k gold with comfort-fit engineering for extended wear.',
-            bracelets: 'Handcrafted in our Place Vendôme atelier. Articulated links, hidden clasps, and hand-set stones throughout.',
-            gemstones: 'Certified loose stones selected by our gemologists. Each arrives with full provenance documentation and Maison presentation.'
-        };
+        let products = MaisonCatalog.getProducts();
+        const categoryLabels = MaisonCatalog.CATEGORY_LABELS;
 
         function productImg(src) {
-            if (!src) return '';
-            if (src.includes('/') || src.endsWith('.png')) return src;
-            return `images/shop/${src}.png`;
+            return MaisonCatalog.productImg(src);
         }
+
+        function reloadCatalog() {
+            products = MaisonCatalog.getProducts();
+            renderProduct();
+        }
+
+        window.addEventListener('maison-catalog-updated', reloadCatalog);
+        window.addEventListener('storage', (e) => {
+            if (e.key === MaisonCatalog.STORAGE_KEY) reloadCatalog();
+        });
 
         function getProductId() {
             const params = new URLSearchParams(window.location.search);
             const id = parseInt(params.get('id'), 10);
-            return products.find(p => p.id === id) ? id : 1;
+            return products.find(p => p.id === id) ? id : (products[0] && products[0].id) || 1;
         }
 
         let currentProduct = null;
@@ -625,9 +588,28 @@
             document.getElementById('product-category').textContent = categoryLabels[currentProduct.category] || currentProduct.category;
             document.getElementById('product-title').textContent = currentProduct.name;
             document.getElementById('product-price').textContent = currentProduct.price;
-            document.getElementById('product-description').textContent =
-                descriptions[currentProduct.id] || `A one-of-a-kind ${currentProduct.gemstone} piece from the Maison archive.`;
-            document.getElementById('accordion-materials').textContent = materials[currentProduct.category] || materials.rings;
+            document.getElementById('product-description').textContent = currentProduct.description ||
+                `A one-of-a-kind ${currentProduct.gemstone} piece from the Maison archive.`;
+            document.getElementById('accordion-materials').textContent =
+                currentProduct.materials || MaisonCatalog.CATEGORY_MATERIALS[currentProduct.category] || '';
+
+            const stockEl = document.getElementById('product-stock-status');
+            const addBtn = document.querySelector('.add-to-cart');
+            if (currentProduct.inStock === false) {
+                stockEl.hidden = false;
+                stockEl.textContent = 'Currently out of stock';
+                stockEl.classList.remove('in-stock');
+                addBtn.textContent = 'Out of Stock';
+                addBtn.classList.add('is-disabled');
+            } else {
+                stockEl.hidden = false;
+                stockEl.textContent = currentProduct.stockQty != null
+                    ? `In stock — ${currentProduct.stockQty} available`
+                    : 'In stock — made to order';
+                stockEl.classList.add('in-stock');
+                addBtn.textContent = 'Add to Bag';
+                addBtn.classList.remove('is-disabled');
+            }
 
             const mainImg = document.getElementById('main-product-img');
             mainImg.src = imgSrc;
@@ -778,7 +760,7 @@
         };
 
         document.querySelector('.add-to-cart').addEventListener('click', () => {
-            if (currentProduct) addToCart(currentProduct);
+            if (currentProduct && currentProduct.inStock !== false) addToCart(currentProduct);
         });
 
         updateCartUI();

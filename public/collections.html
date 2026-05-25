@@ -171,24 +171,92 @@
         .mobile-nav-link { font-family: 'Cormorant Garamond', serif; font-size: 36px; letter-spacing: 0.08em; }
         .mobile-close { position: absolute; top: 30px; right: 30px; }
 
-        /* ── Hero ── */
-        .coll-hero {
-            min-height: 92vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 160px 60px 0;
+        /* ── Hero scroll sequence (video frames) ── */
+        .coll-hero-scroll-wrap {
+            height: 380vh;
             position: relative;
+        }
+
+        .coll-hero {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            min-height: 100vh;
+            display: block;
+            text-align: center;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        .coll-hero-sequence {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        #coll-scroll-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .coll-hero-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .coll-hero-copy {
+            position: absolute;
+            max-width: min(360px, 30vw);
+            opacity: 0;
+            transform: translate3d(0, 22px, 0);
+            will-change: transform, opacity;
+        }
+
+        .coll-hero-copy--tl {
+            top: max(11vh, 96px);
+            left: clamp(28px, 5vw, 72px);
+            text-align: left;
+        }
+
+        .coll-hero-copy--tr {
+            top: max(14vh, 112px);
+            right: clamp(28px, 5vw, 72px);
+            text-align: right;
+            max-width: min(320px, 28vw);
+        }
+
+        .coll-hero-copy--bl {
+            bottom: clamp(96px, 13vh, 132px);
+            left: clamp(28px, 5vw, 72px);
+            text-align: left;
+            max-width: min(400px, 34vw);
+        }
+
+        .coll-hero-copy--br {
+            bottom: clamp(96px, 13vh, 132px);
+            right: clamp(28px, 5vw, 72px);
+            text-align: right;
+            max-width: min(360px, 32vw);
+        }
+
+        .coll-hero-copy .coll-hero-scroll {
+            pointer-events: auto;
         }
 
         .coll-hero-eyebrow {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 14px;
-            margin-bottom: 32px;
+            margin-bottom: 24px;
+        }
+
+        .coll-hero-copy--tr .coll-hero-eyebrow {
+            justify-content: flex-end;
         }
 
         .coll-hero-eyebrow-line {
@@ -197,23 +265,24 @@
             background: var(--gold);
         }
 
-        .coll-hero h1 {
-            font-size: clamp(56px, 9vw, 118px);
+        .coll-hero-title-main {
+            font-size: clamp(44px, 7.2vw, 96px);
             line-height: 0.92;
             letter-spacing: -0.02em;
-            max-width: 900px;
         }
 
-        .coll-hero h1 em {
+        .coll-hero-title-accent {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(52px, 8.5vw, 108px);
             font-style: italic;
+            line-height: 0.92;
+            letter-spacing: -0.02em;
             color: var(--gray);
-            display: block;
-            margin-top: 8px;
         }
 
         .coll-hero-intro {
-            margin-top: 36px;
-            max-width: 520px;
+            margin-top: 0;
+            max-width: none;
             font-family: 'Cormorant Garamond', serif;
             font-style: italic;
             font-size: clamp(16px, 2vw, 20px);
@@ -222,13 +291,13 @@
         }
 
         .coll-hero-scroll {
-            margin-top: 56px;
+            margin-top: 0;
             font-size: 10px;
             letter-spacing: 0.35em;
             color: var(--gray);
-            display: flex;
+            display: inline-flex;
             flex-direction: column;
-            align-items: center;
+            align-items: flex-end;
             gap: 12px;
         }
 
@@ -245,13 +314,18 @@
         }
 
         .coll-marquee {
-            margin-top: auto;
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 3;
             width: 100%;
             height: 47px;
             border-top: 0.5px solid var(--gray-border);
             overflow: hidden;
             display: flex;
             align-items: center;
+            background: rgba(250, 250, 248, 0.75);
         }
 
         .marquee-track {
@@ -590,7 +664,35 @@
             nav { padding: 22px 24px; }
             .menu-toggle { display: block; }
             .nav-center { display: none; }
-            .coll-hero { padding: 140px 24px 0; min-height: 85vh; }
+            .coll-hero-scroll-wrap { height: 300vh; }
+
+            .coll-hero-copy {
+                max-width: 88%;
+            }
+
+            .coll-hero-copy--tl {
+                top: 92px;
+                left: 20px;
+            }
+
+            .coll-hero-copy--tr {
+                top: 92px;
+                right: 20px;
+            }
+
+            .coll-hero-copy--bl {
+                bottom: 56px;
+                left: 20px;
+            }
+
+            .coll-hero-copy--br {
+                bottom: 56px;
+                right: 20px;
+            }
+
+            .coll-hero-scroll {
+                align-items: flex-end;
+            }
             .coll-index { padding: 60px 24px 0; }
             .coll-mosaic { padding: 0 24px 60px; }
             .coll-mosaic-grid { grid-template-columns: 1fr; }
@@ -675,37 +777,52 @@
         </div>
     </aside>
 
-    <header class="coll-hero">
-        <div class="coll-hero-eyebrow reveal">
-            <span class="coll-hero-eyebrow-line"></span>
-            <span class="section-label all-caps">Le Catalogue</span>
-            <span class="coll-hero-eyebrow-line"></span>
-        </div>
-        <h1 class="reveal">L'Univers des<br><em>Collections.</em></h1>
-        <p class="coll-hero-intro reveal">An exploration of rare forms, singular stones, and the silent language of luxury. Each volume is a movement in the Maison's grand symphony.</p>
-        <a href="#volume-i" class="coll-hero-scroll reveal" aria-label="Scroll to collections">
-            <span class="all-caps">Explore</span>
-            <span class="coll-hero-scroll-line" aria-hidden="true"></span>
-        </a>
-        <div class="coll-marquee" aria-hidden="true">
-            <div class="marquee-track" id="coll-marquee">
-                <div class="marquee-segment" data-marquee-unit>
-                    <span class="marquee-item">Les Bagues</span>
-                    <span class="marquee-sep">·</span>
-                    <span class="marquee-item">Les Colliers</span>
-                    <span class="marquee-sep">·</span>
-                    <span class="marquee-item">Les Boucles</span>
-                    <span class="marquee-sep">·</span>
-                    <span class="marquee-item">Volume I</span>
-                    <span class="marquee-sep">·</span>
-                    <span class="marquee-item">Volume II</span>
-                    <span class="marquee-sep">·</span>
-                    <span class="marquee-item">Volume III</span>
-                    <span class="marquee-sep">·</span>
+    <div class="coll-hero-scroll-wrap" id="coll-hero-scroll-wrap">
+        <header class="coll-hero">
+            <div class="coll-hero-sequence" aria-hidden="true">
+                <canvas id="coll-scroll-canvas" width="1280" height="720"></canvas>
+            </div>
+            <div class="coll-hero-overlay">
+                <div class="coll-hero-copy coll-hero-copy--tl" data-reveal-key="catalogue">
+                    <div class="coll-hero-eyebrow">
+                        <span class="coll-hero-eyebrow-line"></span>
+                        <span class="section-label all-caps">Le Catalogue</span>
+                    </div>
+                    <h1 class="coll-hero-title-main serif">L'Univers des</h1>
+                </div>
+                <div class="coll-hero-copy coll-hero-copy--tr" data-reveal-key="explore">
+                    <a href="#volume-i" class="coll-hero-scroll" aria-label="Scroll to collections">
+                        <span class="all-caps">Explore</span>
+                        <span class="coll-hero-scroll-line" aria-hidden="true"></span>
+                    </a>
+                </div>
+                <div class="coll-hero-copy coll-hero-copy--bl" data-reveal-key="intro">
+                    <p class="coll-hero-intro">An exploration of rare forms, singular stones, and the silent language of luxury. Each volume is a movement in the Maison's grand symphony.</p>
+                </div>
+                <div class="coll-hero-copy coll-hero-copy--br" data-reveal-key="collections">
+                    <p class="coll-hero-title-accent">Collections.</p>
                 </div>
             </div>
-        </div>
-    </header>
+            <div class="coll-marquee" aria-hidden="true">
+                <div class="marquee-track" id="coll-marquee">
+                    <div class="marquee-segment" data-marquee-unit>
+                        <span class="marquee-item">Les Bagues</span>
+                        <span class="marquee-sep">·</span>
+                        <span class="marquee-item">Les Colliers</span>
+                        <span class="marquee-sep">·</span>
+                        <span class="marquee-item">Les Boucles</span>
+                        <span class="marquee-sep">·</span>
+                        <span class="marquee-item">Volume I</span>
+                        <span class="marquee-sep">·</span>
+                        <span class="marquee-item">Volume II</span>
+                        <span class="marquee-sep">·</span>
+                        <span class="marquee-item">Volume III</span>
+                        <span class="marquee-sep">·</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+    </div>
 
     <section class="coll-index">
         <div class="reveal">
@@ -875,6 +992,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="/js/collections-scroll-sequence.js" defer></script>
     <script>
         gsap.registerPlugin(ScrollTrigger);
 
@@ -888,15 +1006,6 @@
         });
 
         if (!prefersReduced) {
-            gsap.from('.coll-hero .reveal', {
-                opacity: 0,
-                y: 28,
-                duration: 1,
-                stagger: 0.1,
-                ease: 'power3.out',
-                delay: 0.15
-            });
-
             gsap.utils.toArray('.reveal').forEach((el) => {
                 if (el.closest('.coll-hero')) return;
                 gsap.from(el, {

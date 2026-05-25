@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Maison de Luxe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAFAF8;
+            --ink: #1A1A1A;
+            --gold: #C9A96E;
+            --gray: #8C8C8C;
+            --border: rgba(26,26,26,0.1);
+            --white: #fff;
+            --danger: #9b3b3b;
+            --success: #3d6b4f;
+            --sidebar: #1A1A1A;
+            --sidebar-text: #F2EDE0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            background: var(--bg);
+            color: var(--ink);
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+        a { color: inherit; text-decoration: none; }
+        button, input, select, textarea {
+            font: inherit;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+        .sidebar {
+            background: var(--sidebar);
+            color: var(--sidebar-text);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        .brand {
+            font-size: 11px;
+            letter-spacing: 0.45em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+        .brand strong {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            letter-spacing: 0.08em;
+            opacity: 1;
+            margin-top: 8px;
+            text-transform: none;
+        }
+        .nav-section label {
+            font-size: 9px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            opacity: 0.45;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .nav-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            color: inherit;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-radius: 2px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(201,169,110,0.15);
+            color: var(--gold);
+        }
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 11px;
+            opacity: 0.5;
+        }
+        .sidebar-footer a {
+            color: var(--gold);
+            border-bottom: 1px solid rgba(201,169,110,0.4);
+        }
+        .main {
+            padding: 40px 48px 80px;
+            overflow-x: hidden;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+        }
+        .topbar h1 {
+            font-size: clamp(32px, 4vw, 48px);
+            line-height: 1;
+        }
+        .topbar p {
+            color: var(--gray);
+            margin-top: 8px;
+            max-width: 520px;
+        }
+        .topbar-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: 0.5px solid var(--ink);
+            background: var(--white);
+            padding: 12px 20px;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s, background 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary {
+            background: var(--ink);
+            color: var(--white);
+            border-color: var(--ink);
+        }
+        .btn-gold {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--white);
+        }
+        .btn-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--white);
+            border: 0.5px solid var(--border);
+            padding: 20px 24px;
+        }
+        .stat-card span {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+        .stat-card strong {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+        .toolbar input, .toolbar select {
+            padding: 10px 14px;
+            border: 0.5px solid var(--border);
+            background: var(--white);
+            min-width: 200px;
+        }
+        .products-table-wrap {
+            background: var(--white);
+            border: 0.5px solid var(--border);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        th, td {
+            text-align: left;
+            padding: 14px 16px;
+            border-bottom: 0.5px solid var(--border);
+            vertical-align: middle;
+        }
+        th {
+            font-size: 9px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gray);
+            font-weight: 400;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(201,169,110,0.04); }
+        .thumb {
+            width: 48px;
+            height: 60px;
+            object-fit: contain;
+            background: #f5f5f3;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 9px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 4px 8px;
+        }
+        .badge-in { background: rgba(61,107,79,0.12); color: var(--success); }
+        .badge-out { background: rgba(155,59,59,0.1); color: var(--danger); }
+        .row-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .row-actions button {
+            background: none;
+            border: none;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: var(--gold);
+            padding: 4px 0;
+        }
+        .row-actions button.delete { color: var(--danger); }
+        .panel {
+            display: none;
+        }
+        .panel.active { display: block; }
+        .editor-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .editor-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .editor-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(560px, 100%);
+            height: 100vh;
+            background: var(--bg);
+            z-index: 101;
+            transform: translateX(100%);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+            padding: 32px 36px 48px;
+            box-shadow: -12px 0 40px rgba(0,0,0,0.08);
+        }
+        .editor-overlay.open .editor-drawer {
+            transform: translateX(0);
+        }
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+        .editor-header h2 {
+            font-size: 32px;
+        }
+        .close-editor {
+            background: none;
+            border: none;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        .form-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .field label {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 0.5px solid var(--border);
+            background: var(--white);
+        }
+        .field textarea { min-height: 100px; resize: vertical; }
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .image-preview {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            background: var(--white);
+            border: 0.5px solid var(--border);
+            margin-top: 12px;
+        }
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: #ddd;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle.on { background: var(--gold); }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
+        }
+        .toggle.on::after { transform: translateX(20px); }
+        .editor-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 0.5px solid var(--border);
+        }
+        .tools-panel {
+            max-width: 640px;
+        }
+        .tools-panel .field { margin-bottom: 20px; }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--ink);
+            color: var(--white);
+            padding: 14px 22px;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            z-index: 200;
+            transform: translateY(120%);
+            transition: transform 0.35s;
+        }
+        .toast.show { transform: translateY(0); }
+        .empty-state {
+            padding: 60px;
+            text-align: center;
+            color: var(--gray);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-style: italic;
+        }
+        .is-hidden { display: none !important; }
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar {
+                height: auto;
+                position: relative;
+            }
+            .main { padding: 24px; }
+            .field-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                Maison Admin
+                <strong class="serif">Dashboard</strong>
+            </div>
+            <nav class="nav-section">
+                <label>Manage</label>
+                <button type="button" class="nav-btn active" data-panel="products">Products</button>
+                <button type="button" class="nav-btn" data-panel="tools">Import & Export</button>
+            </nav>
+            <div class="sidebar-footer">
+                Changes save to this browser’s storage and appear on Shop &amp; product pages.<br><br>
+                <a href="/shop.html">View boutique →</a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <section id="panel-products" class="panel active">
+                <div class="topbar">
+                    <div>
+                        <h1 class="serif">Product Catalog</h1>
+                        <p>Add, edit, and manage inventory — images, descriptions, pricing, and stock status.</p>
+                    </div>
+                    <div class="topbar-actions">
+                        <button type="button" class="btn" id="btn-refresh">Refresh</button>
+                        <button type="button" class="btn btn-primary" id="btn-add-product">+ New Product</button>
+                    </div>
+                </div>
+
+                <div class="stats" id="stats-row"></div>
+
+                <div class="toolbar">
+                    <input type="search" id="search-input" placeholder="Search by name, SKU, tag…">
+                    <select id="filter-category">
+                        <option value="all">All categories</option>
+                        <option value="rings">Rings</option>
+                        <option value="necklaces">Necklaces</option>
+                        <option value="earrings">Earrings</option>
+                        <option value="bracelets">Bracelets</option>
+                        <option value="gemstones">Gemstones</option>
+                    </select>
+                    <select id="filter-stock">
+                        <option value="all">All stock</option>
+                        <option value="in">In stock</option>
+                        <option value="out">Out of stock</option>
+                    </select>
+                </div>
+
+                <div class="products-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>SKU</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody"></tbody>
+                    </table>
+                    <div class="empty-state is-hidden" id="empty-state">No products match your filters.</div>
+                </div>
+            </section>
+
+            <section id="panel-tools" class="panel tools-panel">
+                <div class="topbar">
+                    <div>
+                        <h1 class="serif">Import &amp; Export</h1>
+                        <p>Back up your catalog or move it between browsers. JSON format includes all product fields.</p>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Export catalog</label>
+                    <button type="button" class="btn" id="btn-export">Download JSON</button>
+                </div>
+                <div class="field">
+                    <label>Import catalog (replaces current)</label>
+                    <input type="file" id="import-file" accept="application/json,.json">
+                </div>
+                <div class="field" style="margin-top: 40px;">
+                    <label>Danger zone</label>
+                    <button type="button" class="btn btn-danger" id="btn-reset">Reset to default catalog</button>
+                    <p style="margin-top:12px;color:var(--gray);font-size:12px;">Removes all admin edits and restores the original 21 Maison pieces.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="editor-overlay" id="editor-overlay">
+        <div class="editor-drawer">
+            <div class="editor-header">
+                <h2 class="serif" id="editor-title">Edit Product</h2>
+                <button type="button" class="close-editor" id="close-editor">Close —</button>
+            </div>
+            <form id="product-form" class="form-grid">
+                <input type="hidden" id="field-id">
+                <div class="field">
+                    <label>Product name</label>
+                    <input type="text" id="field-name" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label>Category</label>
+                        <select id="field-category">
+                            <option value="rings">Rings</option>
+                            <option value="necklaces">Necklaces</option>
+                            <option value="earrings">Earrings</option>
+                            <option value="bracelets">Bracelets</option>
+                            <option value="gemstones">Gemstones</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Gemstone</label>
+                        <select id="field-gemstone">
+                            <option value="diamond">Diamond</option>
+                            <option value="sapphire">Sapphire</option>
+                            <option value="emerald">Emerald</option>
+                            <option value="onyx">Onyx</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label>Price (EUR, numbers only)</label>
+                        <input type="text" id="field-numeric-price" inputmode="numeric" placeholder="18400">
+                    </div>
+                    <div class="field">
+                        <label>SKU</label>
+                        <input type="text" id="field-sku">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Description</label>
+                    <textarea id="field-description"></textarea>
+                </div>
+                <div class="field">
+                    <label>Materials &amp; craftsmanship</label>
+                    <textarea id="field-materials"></textarea>
+                </div>
+                <div class="field">
+                    <label>Image</label>
+                    <input type="text" id="field-img" placeholder="shop1 or images/shop/shop1.png or paste URL">
+                    <input type="file" id="field-img-file" accept="image/*" style="margin-top:10px;">
+                    <img class="image-preview is-hidden" id="img-preview" alt="">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label>Stock quantity (optional)</label>
+                        <input type="number" id="field-stock-qty" min="0" placeholder="Leave empty if not tracked">
+                    </div>
+                    <div class="field">
+                        <label>Availability</label>
+                        <div class="toggle-row" style="margin-top:8px;">
+                            <div class="toggle on" id="toggle-stock" role="switch" aria-checked="true" tabindex="0"></div>
+                            <span id="stock-label">In stock</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Tags (comma-separated)</label>
+                    <input type="text" id="field-tags" placeholder="new, bestseller">
+                </div>
+                <div class="field toggle-row">
+                    <div class="toggle" id="toggle-featured" role="switch" tabindex="0"></div>
+                    <span>Featured on homepage (future use)</span>
+                </div>
+                <div class="editor-footer">
+                    <button type="submit" class="btn btn-primary">Save product</button>
+                    <button type="button" class="btn" id="btn-cancel-edit">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="/js/maison-catalog.js"></script>
+    <script>
+        const $ = (sel) => document.querySelector(sel);
+        const tbody = $('#products-tbody');
+        const emptyState = $('#empty-state');
+        let products = [];
+        let editingId = null;
+        let stockOn = true;
+        let featuredOn = false;
+
+        function showToast(msg) {
+            const t = $('#toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function loadProducts() {
+            products = MaisonCatalog.getProducts();
+            renderStats();
+            renderTable();
+        }
+
+        function renderStats() {
+            const inStock = products.filter((p) => p.inStock).length;
+            const outStock = products.length - inStock;
+            $('#stats-row').innerHTML = `
+                <div class="stat-card"><span>Total pieces</span><strong>${products.length}</strong></div>
+                <div class="stat-card"><span>In stock</span><strong>${inStock}</strong></div>
+                <div class="stat-card"><span>Out of stock</span><strong>${outStock}</strong></div>
+                <div class="stat-card"><span>Categories</span><strong>${new Set(products.map(p => p.category)).size}</strong></div>
+            `;
+        }
+
+        function filteredProducts() {
+            const q = $('#search-input').value.trim().toLowerCase();
+            const cat = $('#filter-category').value;
+            const stock = $('#filter-stock').value;
+            return products.filter((p) => {
+                if (cat !== 'all' && p.category !== cat) return false;
+                if (stock === 'in' && !p.inStock) return false;
+                if (stock === 'out' && p.inStock) return false;
+                if (!q) return true;
+                const hay = [p.name, p.sku, p.gemstone, p.category, ...(p.tags || [])].join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+        }
+
+        function renderTable() {
+            const list = filteredProducts();
+            if (!list.length) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('is-hidden');
+                return;
+            }
+            emptyState.classList.add('is-hidden');
+            tbody.innerHTML = list.map((p) => `
+                <tr data-id="${p.id}">
+                    <td><img class="thumb" src="${MaisonCatalog.productImg(p.img)}" alt=""></td>
+                    <td><strong class="serif" style="font-size:18px;font-weight:300;">${escapeHtml(p.name)}</strong></td>
+                    <td>${escapeHtml(p.category)} · ${escapeHtml(p.gemstone)}</td>
+                    <td>${escapeHtml(p.price)}</td>
+                    <td><span class="badge ${p.inStock ? 'badge-in' : 'badge-out'}">${p.inStock ? 'In stock' : 'Out of stock'}${p.stockQty != null ? ` (${p.stockQty})` : ''}</span></td>
+                    <td>${escapeHtml(p.sku || '')}</td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" data-action="edit" data-id="${p.id}">Edit</button>
+                            <button type="button" data-action="toggle" data-id="${p.id}">${p.inStock ? 'Mark out' : 'Mark in'}</button>
+                            <button type="button" class="delete" data-action="delete" data-id="${p.id}">Delete</button>
+                            <a href="/product-detail.html?id=${p.id}" target="_blank" rel="noopener" style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);">View</a>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function openEditor(product) {
+            editingId = product ? product.id : null;
+            $('#editor-title').textContent = product ? 'Edit Product' : 'New Product';
+            $('#field-id').value = product ? product.id : '';
+            $('#field-name').value = product ? product.name : '';
+            $('#field-category').value = product ? product.category : 'rings';
+            $('#field-gemstone').value = product ? product.gemstone : 'diamond';
+            $('#field-numeric-price').value = product ? product.numericPrice : '';
+            $('#field-sku').value = product ? (product.sku || '') : `MDL-${String(MaisonCatalog.getNextId(products)).padStart(4, '0')}`;
+            $('#field-description').value = product ? product.description : '';
+            $('#field-materials').value = product ? product.materials : (MaisonCatalog.CATEGORY_MATERIALS.rings || '');
+            $('#field-img').value = product ? product.img : '';
+            $('#field-stock-qty').value = product && product.stockQty != null ? product.stockQty : '';
+            $('#field-tags').value = product && product.tags ? product.tags.join(', ') : '';
+            stockOn = product ? product.inStock !== false : true;
+            featuredOn = product ? Boolean(product.featured) : false;
+            updateToggle($('#toggle-stock'), stockOn);
+            updateToggle($('#toggle-featured'), featuredOn);
+            $('#stock-label').textContent = stockOn ? 'In stock' : 'Out of stock';
+            updateImagePreview();
+            $('#editor-overlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditor() {
+            $('#editor-overlay').classList.remove('open');
+            document.body.style.overflow = '';
+            editingId = null;
+        }
+
+        function updateToggle(el, on) {
+            el.classList.toggle('on', on);
+            el.setAttribute('aria-checked', on ? 'true' : 'false');
+        }
+
+        function updateImagePreview() {
+            const src = $('#field-img').value.trim();
+            const img = $('#img-preview');
+            if (!src) {
+                img.classList.add('is-hidden');
+                return;
+            }
+            img.src = MaisonCatalog.productImg(src);
+            img.classList.remove('is-hidden');
+        }
+
+        $('#toggle-stock').addEventListener('click', () => {
+            stockOn = !stockOn;
+            updateToggle($('#toggle-stock'), stockOn);
+            $('#stock-label').textContent = stockOn ? 'In stock' : 'Out of stock';
+        });
+
+        $('#toggle-featured').addEventListener('click', () => {
+            featuredOn = !featuredOn;
+            updateToggle($('#toggle-featured'), featuredOn);
+        });
+
+        $('#field-img').addEventListener('input', updateImagePreview);
+
+        $('#field-img-file').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image too large — use under 2MB or a URL path');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                $('#field-img').value = reader.result;
+                updateImagePreview();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        $('#field-category').addEventListener('change', () => {
+            if (!$('#field-materials').value.trim() || Object.values(MaisonCatalog.CATEGORY_MATERIALS).includes($('#field-materials').value.trim())) {
+                $('#field-materials').value = MaisonCatalog.CATEGORY_MATERIALS[$('#field-category').value] || '';
+            }
+        });
+
+        $('#product-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const numericPrice = MaisonCatalog.parsePriceInput($('#field-numeric-price').value);
+            const stockVal = $('#field-stock-qty').value;
+            const payload = {
+                id: editingId || MaisonCatalog.getNextId(products),
+                name: $('#field-name').value.trim(),
+                category: $('#field-category').value,
+                gemstone: $('#field-gemstone').value,
+                numericPrice,
+                price: MaisonCatalog.formatPrice(numericPrice),
+                sku: $('#field-sku').value.trim(),
+                description: $('#field-description').value.trim(),
+                materials: $('#field-materials').value.trim(),
+                img: $('#field-img').value.trim(),
+                inStock: stockOn,
+                stockQty: stockVal === '' ? null : Number(stockVal),
+                featured: featuredOn,
+                tags: $('#field-tags').value.split(',').map((t) => t.trim()).filter(Boolean),
+            };
+            MaisonCatalog.upsertProduct(payload);
+            loadProducts();
+            closeEditor();
+            showToast(editingId ? 'Product updated' : 'Product created');
+        });
+
+        tbody.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const product = products.find((p) => String(p.id) === String(id));
+            if (btn.dataset.action === 'edit' && product) openEditor(product);
+            if (btn.dataset.action === 'toggle' && product) {
+                MaisonCatalog.upsertProduct({ ...product, inStock: !product.inStock });
+                loadProducts();
+                showToast(product.inStock ? 'Marked out of stock' : 'Marked in stock');
+            }
+            if (btn.dataset.action === 'delete') {
+                if (confirm(`Delete “${product.name}”? This cannot be undone.`)) {
+                    MaisonCatalog.deleteProduct(id);
+                    loadProducts();
+                    showToast('Product deleted');
+                }
+            }
+        });
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+                $(`#panel-${btn.dataset.panel}`).classList.add('active');
+            });
+        });
+
+        $('#btn-add-product').addEventListener('click', () => openEditor(null));
+        $('#close-editor').addEventListener('click', closeEditor);
+        $('#btn-cancel-edit').addEventListener('click', closeEditor);
+        $('#editor-overlay').addEventListener('click', (e) => {
+            if (e.target === $('#editor-overlay')) closeEditor();
+        });
+        $('#btn-refresh').addEventListener('click', () => { loadProducts(); showToast('Catalog refreshed'); });
+        $('#search-input').addEventListener('input', renderTable);
+        $('#filter-category').addEventListener('change', renderTable);
+        $('#filter-stock').addEventListener('change', renderTable);
+
+        $('#btn-export').addEventListener('click', () => {
+            const blob = new Blob([MaisonCatalog.exportCatalog()], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `maison-catalog-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            showToast('Catalog exported');
+        });
+
+        $('#import-file').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    MaisonCatalog.importCatalog(reader.result);
+                    loadProducts();
+                    showToast('Catalog imported');
+                } catch (err) {
+                    alert('Import failed: ' + err.message);
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        });
+
+        $('#btn-reset').addEventListener('click', () => {
+            if (confirm('Reset entire catalog to defaults? All admin changes will be lost.')) {
+                MaisonCatalog.resetToDefaults();
+                loadProducts();
+                showToast('Catalog reset to defaults');
+            }
+        });
+
+        loadProducts();
+    </script>
+</body>
+</html>
